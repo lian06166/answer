@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#102a43" />
+  <meta name="description" content="拍照解题，给高中生看得懂的详细步骤。" />
+  <title>题目拍一下 · 高中拍照解题</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="ui.css" />
+  <link rel="stylesheet" href="vendor/katex/katex.min.css" />
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#top" aria-label="题目拍一下首页">
+      <span class="brand-mark"><i data-lucide="scan-line"></i></span>
+      <span>题目拍一下<small>高中解题助手</small></span><span class="beta-badge">学习版</span>
+    </a>
+    <nav class="nav-links" aria-label="主导航">
+      <a href="#history">最近题目</a>
+      <button class="nav-button" id="clearHistory"><i data-lucide="trash-2"></i>清空记录</button>
+    </nav>
+  </header>
+
+  <main id="top" class="page-shell">
+    <section class="hero-section">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="status-dot"></span>专为高中生设计 · 支持数学、物理、化学</p>
+        <h1>把题目拍下来，<br /><em>把思路讲明白。</em></h1>
+        <p class="hero-lead">不只给答案。识别题目、拆解关键条件，用你能复习的步骤，把每一步为什么这样做讲清楚。</p>
+        <div class="trust-row"><span><i data-lucide="route"></i>分步讲解，理解思路</span><span><i data-lucide="shield-check"></i>题目记录仅存本机</span></div>
+      </div>
+      <div class="hero-note"><span class="note-label">今日小贴士</span><strong>拍照时让题目占满画面</strong><span>光线均匀、不要反光，识别会更准确。</span></div>
+    </section>
+
+    <section class="workspace-grid" aria-label="解题工作台">
+      <div class="upload-panel panel">
+        <div class="panel-heading"><div><span class="section-kicker">01 / 上传题目</span><h2>先把题目交给我</h2></div><span class="format-hint">JPG · PNG · WEBP</span></div>
+        <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="上传或拍摄题目图片">
+          <input id="fileInput" type="file" accept="image/jpeg,image/png,image/webp" />
+          <input id="cameraInput" type="file" accept="image/*" capture="environment" hidden />
+          <div class="dropzone-empty" id="dropzoneEmpty"><span class="upload-icon"><i data-lucide="camera"></i></span><strong>拖入一道你想弄懂的题</strong><span id="uploadLimitHint">原图上传 · 不降清晰度 · JPG / PNG / WEBP · 最大 5 MB</span><div class="upload-buttons"><button class="primary-button" type="button" id="chooseButton"><i data-lucide="image-plus"></i>上传图片</button><button class="camera-button" type="button" id="cameraButton"><i data-lucide="camera"></i>拍照</button></div><button class="text-button" type="button" id="sampleButton">先看看一道示例题 <i data-lucide="arrow-up-right"></i></button></div>
+          <div class="preview-wrap hidden" id="previewWrap"><img id="previewImage" alt="待解析的题目预览" /><div class="image-tools"><button id="rotateImage" title="顺时针旋转" aria-label="顺时针旋转图片"><i data-lucide="rotate-cw"></i></button><button id="removeImage" title="移除" aria-label="移除图片"><i data-lucide="x"></i></button></div><div class="preview-meta"><span id="fileName">题目图片</span><span id="fileSize"></span></div></div>
+        </div>
+        <div class="upload-footer"><span><i data-lucide="lock-keyhole"></i>解析时图片发送至模型服务</span><span id="imageStatus" role="status">等待上传</span></div>
+        <details class="text-entry"><summary>题目不清楚？补充文字条件</summary><label for="questionText" class="sr-only">题目文字或补充条件</label><textarea id="questionText" maxlength="4000" rows="3" placeholder="也可以直接输入题目，或补充图片中的模糊条件…"></textarea></details>
+      </div>
+
+      <aside class="settings-panel panel">
+        <div class="panel-heading"><div><span class="section-kicker">02 / 告诉我</span><h2>你的解题偏好</h2></div></div>
+        <span class="field-label">科目</span>
+        <div class="segmented" id="subjectGroup" role="group" aria-label="选择科目"><button class="segment active" data-value="数学">数学</button><button class="segment" data-value="物理">物理</button><button class="segment" data-value="化学">化学</button></div>
+        <label class="field-label" for="grade">年级</label>
+        <select id="grade" class="select-control"><option>高一</option><option selected>高二</option><option>高三</option></select>
+        <label class="field-label" for="style">讲解方式</label>
+        <select id="style" class="select-control"><option value="循序渐进">循序渐进（适合复习）</option><option value="考场速解">考场速解（抓关键）</option><option value="举一反三">举一反三（拓展思路）</option></select>
+        <label class="check-row"><input type="checkbox" id="showMistakes" checked /><span class="custom-check"><i data-lucide="check"></i></span><span>标出易错点和检查方法</span></label>
+        <button class="solve-button" id="solveButton" disabled><span class="solve-label"><i data-lucide="sparkles"></i>开始解析</span><span class="loading-label"><span class="spinner"></span>正在读题…</span><kbd>⌘ ↵</kbd></button>
+        <p class="learning-note"><i data-lucide="info"></i>先试着自己思考，再用解析查漏补缺。AI 解析可能出错，请核对题干和结果。</p>
+        <div class="error-notice hidden" id="errorNotice" role="alert"><strong id="errorTitle">暂时无法解析</strong><p id="errorMessage"></p><button id="retryButton" type="button">重试 <i data-lucide="arrow-right"></i></button></div>
+      </aside>
+    </section>
+
+    <section class="result-section hidden" id="resultSection" aria-live="polite">
+      <div class="result-header"><div><span class="section-kicker">03 / 解析结果</span><h2>这道题，我们这样想</h2></div><div class="result-actions"><button class="icon-button" id="copyResult" title="复制解析"><i data-lucide="copy"></i><span>复制</span></button><button class="icon-button" id="printResult" title="打印或保存为 PDF"><i data-lucide="printer"></i><span>打印</span></button><button class="icon-button" id="newQuestion" title="再来一题"><i data-lucide="plus"></i><span>再来一题</span></button></div></div>
+      <div class="demo-notice hidden" id="demoNotice"><i data-lucide="info"></i>这是预置示例，用来体验讲解方式。上传自己的题目后，点击「开始解析」获取 AI 解析。</div>
+      <div class="answer-grid"><div class="recognized-card"><div class="card-topline"><span>题目内容 · 请核对条件</span><span class="confidence" id="resultSource"></span></div><p id="recognizedText"></p><div class="answer-tag" id="answerTag"></div></div><div class="concept-card"><span class="card-label">本题考点</span><div class="concept-list" id="conceptList"></div><div class="approach" id="approach"></div></div></div>
+      <div class="steps" id="steps"></div>
+      <div class="mistake-card" id="mistakeCard"><div class="mistake-title"><i data-lucide="triangle-alert"></i><span>易错提醒</span></div><p id="mistakeText"></p></div>
+      <div class="verification" id="verification"></div>
+      <section class="learning-summary hidden" id="learningSummary" aria-labelledby="summaryHeading">
+        <h3 id="summaryHeading">考查总结</h3>
+        <dl><div><dt>考查重点</dt><dd id="summaryFocus"></dd></div><div><dt>考查方式</dt><dd id="summaryAssessment"></dd></div><div><dt>关键构造过程</dt><dd id="summaryConstruction"></dd></div></dl>
+      </section>
+      <div class="next-practice"><div><span class="section-kicker">继续巩固</span><strong>掌握方法，比做对这一题更重要</strong></div><button class="outline-button" id="practiceButton">再练一道相似题 <i data-lucide="arrow-right"></i></button></div>
+    </section>
+
+
+    <section class="history-section" id="history"><div class="section-heading inline"><div><span class="section-kicker">RECENT QUESTIONS</span><h2>最近解析</h2></div><span class="history-count" id="historyCount">0 道题</span></div><div class="history-list" id="historyList"><div class="history-empty"><i data-lucide="inbox"></i><span>完成第一道题后，记录会出现在这里</span></div></div></section>
+  </main>
+  <footer class="site-footer"><span>题目拍一下 · 给高中生的解题伙伴</span><span>本工具用于学习辅助，请独立完成思考与作答。</span></footer>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="vendor/lucide.min.js"></script>
+  <script src="vendor/katex/katex.min.js"></script>
+  <script src="vendor/katex/auto-render.min.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

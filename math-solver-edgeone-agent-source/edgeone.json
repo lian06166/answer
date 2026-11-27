@@ -1,0 +1,9 @@
+{
+  "agents": {
+    "dir": "agents",
+    "timeout": 3600,
+    "sandbox": {
+      "timeout": 3600
+    }
+  }
+}
